@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
-import { Eye, EyeOff, Loader2, UserPlus } from "lucide-react";
+import { Eye, EyeOff, Loader2, UserPlus, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -76,10 +76,14 @@ export default function SignUpPage() {
 
       const data = await response.json();
 
-      if (response.ok) {
-        localStorage.setItem("authToken", data.token);
+      if (response.ok && data.status === 200) {
+        // Store the token and user info
+        localStorage.setItem("authToken", data.data.token);
         localStorage.setItem("userEmail", values.email);
-        // router.push("/login?registered=true");
+        localStorage.setItem("userName", values.name);
+        
+        // Auto-login and redirect to dashboard
+        router.push("/dashboard");
       } else {
         form.setError("root", { 
           message: data.message || "Signup failed. Please try again." 
@@ -95,9 +99,9 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4">
-      {/* Background animations */}
-      <div className="absolute inset-0 overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 relative overflow-hidden">
+      {/* Animated background */}
+      <div className="absolute inset-0">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
         <div className="absolute top-40 left-40 w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
