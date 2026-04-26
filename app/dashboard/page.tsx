@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { 
   LayoutDashboard, 
   CheckCircle2, 
@@ -99,13 +100,12 @@ export default function DashboardPage() {
     setUpdatingTodoId(todoId);
     
     try {
-      const response = await fetch(`https://todo-app-backend-xaey.onrender.com/api/v1/todos/${todoId}`, {
-        method: "PUT",
+      const response = await fetch(`https://todo-app-backend-xaey.onrender.com/api/v1/todos/${todoId}/status?status=${newStatus}`, {
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`,
         },
-        body: JSON.stringify({ status: newStatus }),
       });
       
       if (response.ok) {
@@ -120,33 +120,9 @@ export default function DashboardPage() {
     }
   };
   
-  // Update todo (heading, description, dueDate)
-  const updateTodo = async (todoId: number, updates: Partial<Todo>) => {
-    if (!token) return;
-    
-    try {
-      const response = await fetch(`https://todo-app-backend-xaey.onrender.com/api/v1/todos/${todoId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
-        body: JSON.stringify(updates),
-      });
-      
-      if (response.ok) {
-        await fetchTodos(); // Refresh the list
-      } else {
-        console.error("Failed to update todo");
-      }
-    } catch (error) {
-      console.error("Network error updating todo:", error);
-    }
-  };
-  
-  // Delete todo
+  // Soft delete todo
   const deleteTodo = async (todoId: number) => {
-    if (!confirm("Are you sure you want to delete this task?")) return;
+    if (!confirm("Move this task to trash? You can restore it later from the Trash page.")) return;
     
     if (!token) return;
     
@@ -160,6 +136,7 @@ export default function DashboardPage() {
       
       if (response.ok) {
         await fetchTodos(); // Refresh the list
+        console.log("Todo moved to trash");
       } else {
         console.error("Failed to delete todo");
       }
@@ -274,6 +251,18 @@ export default function DashboardPage() {
               <button className="relative">
                 <Settings className="w-5 h-5 text-gray-600 dark:text-gray-400" />
               </button>
+              
+              {/* Trash Button */}
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => router.push("/trash")}
+                className="text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+              >
+                <Trash2 className="w-4 h-4 mr-1" />
+                Trash
+              </Button>
+              
               <div className="flex items-center space-x-3">
                 <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full flex items-center justify-center">
                   <User className="w-4 h-4 text-white" />
@@ -305,7 +294,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        {/* Stats Grid - Updated for new status types */}
+        {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
           <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white transform hover:scale-105 transition-transform duration-300">
             <CardContent className="pt-6">
@@ -380,13 +369,23 @@ export default function DashboardPage() {
                     : `Showing ${filteredTodos.length} task(s)`}
                 </CardDescription>
               </div>
-              <Button 
-                onClick={() => setIsAddModalOpen(true)}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-              >
-                <PlusCircle className="w-4 h-4 mr-2" />
-                Add Task
-              </Button>
+              <div className="flex items-center space-x-3">
+                <Button 
+                  variant="outline"
+                  onClick={() => router.push("/trash")}
+                  className="border-red-300 text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Trash
+                </Button>
+                <Button 
+                  onClick={() => setIsAddModalOpen(true)}
+                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                >
+                  <PlusCircle className="w-4 h-4 mr-2" />
+                  Add Task
+                </Button>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
@@ -428,7 +427,7 @@ export default function DashboardPage() {
                         </select>
                         
                         <div className="flex-1">
-                          <p className={`font-medium ${task.status === "COMPLETED" ? 'line-through text-gray-500' : 'text-gray-900 dark:text-gray-100'}`}>
+                          <p className={`font-medium ${task.status === "COMPLETED" || task.status === "CANCELLED" ? 'line-through text-gray-500' : 'text-gray-900 dark:text-gray-100'}`}>
                             {task.heading}
                           </p>
                           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -451,6 +450,7 @@ export default function DashboardPage() {
                           size="sm"
                           onClick={() => deleteTodo(task.id)}
                           className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                          title="Move to Trash"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
@@ -463,6 +463,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
+        {/* Motivation Quote */}
         <div className="mt-8 text-center">
           <Card className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
             <CardContent className="pt-6">
@@ -476,6 +477,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* Add Todo Modal */}
       <AddTodoModal 
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
