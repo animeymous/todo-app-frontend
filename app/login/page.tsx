@@ -1,5 +1,5 @@
 "use client";
-
+import { API_ENDPOINTS } from "@/lib/api";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -54,7 +54,7 @@ export default function LoginPage() {
     try {
       // Note: You'll need to create a login endpoint on your backend
       // For now, this is a placeholder - you'll need to implement the actual login API
-      const response = await fetch("https://todo-app-backend-xaey.onrender.com/api/v1/auth/login", {
+      const response = await fetch(API_ENDPOINTS.LOGIN, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

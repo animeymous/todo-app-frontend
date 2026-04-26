@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { format } from "date-fns";
+import { API_ENDPOINTS } from "@/lib/api";
 
 interface DeletedTodo {
   id: number;
@@ -40,7 +41,7 @@ export default function TrashPage() {
     if (!token) return;
     
     try {
-      const response = await fetch("https://todo-app-backend-xaey.onrender.com/api/v1/todos/deleted", {
+      const response = await fetch(API_ENDPOINTS.TODO_DELETED, {
         headers: { 
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -70,7 +71,7 @@ export default function TrashPage() {
     setIsRestoring(todoId);
     
     try {
-      const response = await fetch(`https://todo-app-backend-xaey.onrender.com/api/v1/todos/${todoId}/restore`, {
+      const response = await fetch(API_ENDPOINTS.TODO_RESTORE(todoId), {
         method: "PATCH",
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -106,7 +107,7 @@ export default function TrashPage() {
     setIsDeleting(todoId);
     
     try {
-      const response = await fetch(`https://todo-app-backend-xaey.onrender.com/api/v1/todos/${todoId}/permanent`, {
+      const response = await fetch(API_ENDPOINTS.TODO_PERMANENT(todoId), {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${token}`,

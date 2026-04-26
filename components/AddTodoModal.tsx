@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
+import { API_ENDPOINTS } from "@/lib/api";
 
 // Form validation schema matching your backend DTO
 const todoSchema = z.object({
@@ -74,7 +75,7 @@ export function AddTodoModal({ isOpen, onClose, onSuccess }: AddTodoModalProps) 
     };
 
     try {
-      const response = await fetch("https://todo-app-backend-xaey.onrender.com/api/v1/todos", {
+      const response = await fetch(API_ENDPOINTS.TODOS,{
         method: "POST",
         headers: {
           "Content-Type": "application/json",

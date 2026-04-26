@@ -37,6 +37,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { API_ENDPOINTS } from "@/lib/api";
 
 // Profile update schema
 const profileSchema = z.object({
@@ -93,7 +94,7 @@ export default function SettingsPage() {
     if (!token) return;
     
     try {
-      const response = await fetch("https://todo-app-backend-xaey.onrender.com/api/v1/users/profile", {
+      const response = await fetch(API_ENDPOINTS.USER_PROFILE, {
         headers: {
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -134,7 +135,7 @@ export default function SettingsPage() {
     setIsLoading(true);
     
     try {
-      const response = await fetch("https://todo-app-backend-xaey.onrender.com/api/v1/users/profile", {
+      const response = await fetch(API_ENDPOINTS.USER_PROFILE, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -174,7 +175,7 @@ export default function SettingsPage() {
     setIsChangingPassword(true);
     
     try {
-      const response = await fetch("https://todo-app-backend-xaey.onrender.com/api/v1/users/change-password", {
+      const response = await fetch(API_ENDPOINTS.CHANGE_PASSWORD, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

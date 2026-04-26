@@ -1,5 +1,5 @@
 "use client";
-
+import { API_ENDPOINTS } from "@/lib/api";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -66,7 +66,7 @@ export default function SignUpPage() {
     };
 
     try {
-      const response = await fetch("https://todo-app-backend-xaey.onrender.com/api/v1/auth/signup", {
+      const response = await fetch(API_ENDPOINTS.SIGNUP, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,5 +1,5 @@
 "use client";
-
+import { API_ENDPOINTS } from "@/lib/api";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -76,7 +76,7 @@ export default function DashboardPage() {
     setIsFetching(true);
     
     try {
-      const response = await fetch("https://todo-app-backend-xaey.onrender.com/api/v1/todos", {
+      const response = await fetch(API_ENDPOINTS.TODOS, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -105,7 +105,7 @@ export default function DashboardPage() {
     setUpdatingTodoId(todoId);
     
     try {
-      const response = await fetch(`https://todo-app-backend-xaey.onrender.com/api/v1/todos/${todoId}/status?status=${newStatus}`, {
+      const response = await fetch(API_ENDPOINTS.TODO_STATUS(todoId, newStatus), {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -145,7 +145,7 @@ export default function DashboardPage() {
     });
     
     try {
-      const response = await fetch(`https://todo-app-backend-xaey.onrender.com/api/v1/todos/${todoId}`, {
+      const response = await fetch(API_ENDPOINTS.TODO_BY_ID(todoId), {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${token}`,
