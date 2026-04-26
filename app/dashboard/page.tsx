@@ -66,9 +66,19 @@ export default function DashboardPage() {
   const [updatingTodoId, setUpdatingTodoId] = useState<number | null>(null);
   
   const hasFetchedInitially = useRef(false);
-  
-  const token = typeof window !== 'undefined' ? localStorage.getItem("authToken") : null;
-  const userName = typeof window !== 'undefined' ? localStorage.getItem("userName") || "User" : "User";
+
+  const [token] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("authToken");
+    }
+    return null;
+  });
+  const [userName] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("userName") || "User";
+    }
+    return "User";
+  });
 
   const fetchTodos = async () => {
     if (!token) return;

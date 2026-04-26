@@ -1,11 +1,13 @@
 "use client";
-import { API_ENDPOINTS } from "@/lib/api";
+
 import { useState } from "react";
+import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { Eye, EyeOff, Loader2, LogIn, Sparkles, CheckCircle } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +27,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { API_ENDPOINTS } from "@/lib/api";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -33,7 +36,8 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-export default function LoginPage() {
+// Separate component that uses useSearchParams
+function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered");
@@ -52,8 +56,6 @@ export default function LoginPage() {
     setIsLoading(true);
     
     try {
-      // Note: You'll need to create a login endpoint on your backend
-      // For now, this is a placeholder - you'll need to implement the actual login API
       const response = await fetch(API_ENDPOINTS.LOGIN, {
         method: "POST",
         headers: {
@@ -67,13 +69,10 @@ export default function LoginPage() {
 
       const data = await response.json();
 
-      if (response.ok && data.status === 200) {
-        // Store the token and user info
+      if (response.ok) {
         localStorage.setItem("authToken", data.data.token);
         localStorage.setItem("userEmail", values.email);
-        localStorage.setItem("userName", data.data.name || values.email.split('@')[0]);
-        
-        // Redirect to dashboard
+        toast.success("Login successful! Redirecting...");
         router.push("/dashboard");
       } else {
         form.setError("root", { 
@@ -90,14 +89,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 relative overflow-hidden">
-      {/* Animated background */}
-      <div className="absolute inset-0">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-        <div className="absolute top-40 right-40 w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-      </div>
-
+    <>
       {/* Success message popup if just registered */}
       {registered && (
         <div className="fixed top-4 right-4 z-50 animate-slide-down">
@@ -178,7 +170,6 @@ export default function LoginPage() {
               <div className="flex items-center justify-end">
                 <button
                   type="button"
-                  onClick={() => router.push("/forgot-password")}
                   className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline"
                 >
                   Forgot password?
@@ -230,13 +221,30 @@ export default function LoginPage() {
             <Sparkles className="w-4 h-4 mr-2" />
             Create New Account
           </Button>
-
-          {/* Demo credentials hint */}
-          <div className="text-center text-xs text-gray-500 dark:text-gray-400 mt-2">
-            <p>Demo: demo@example.com / password123</p>
-          </div>
         </CardFooter>
       </Card>
+    </>
+  );
+}
+
+// Main Login Page with Suspense boundary
+export default function LoginPage() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 relative overflow-hidden">
+      {/* Animated background */}
+      <div className="absolute inset-0">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+        <div className="absolute top-40 right-40 w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
+      </div>
+      
+      <Suspense fallback={
+        <div className="flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        </div>
+      }>
+        <LoginFormContent />
+      </Suspense>
     </div>
   );
 }
