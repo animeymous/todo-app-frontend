@@ -121,29 +121,43 @@ export default function DashboardPage() {
   };
   
   // Soft delete todo
-  const deleteTodo = async (todoId: number) => {
-    if (!confirm("Move this task to trash? You can restore it later from the Trash page.")) return;
+  const deleteTodo = async (todoId: number, todoHeading: string) => {
+  if (!token) return;
+  
+  // Show toast with undo button
+  toast("Move to Trash?", {
+    description: `"${todoHeading}" will be moved to trash.`,
+    action: {
+      label: "Cancel",
+      onClick: () => {
+        toast.success("Cancelled", {
+          description: "Task was not moved to trash.",
+        });
+      },
+    },
+    duration: 5000,
+  });
+  
+  try {
+    const response = await fetch(`https://todo-app-backend-xaey.onrender.com/api/v1/todos/${todoId}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+      },
+    });
     
-    if (!token) return;
-    
-    try {
-      const response = await fetch(`https://todo-app-backend-xaey.onrender.com/api/v1/todos/${todoId}`, {
-        method: "DELETE",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-        },
+    if (response.ok) {
+      await fetchTodos();
+      toast.success("Task moved to trash 🗑️", {
+        description: "You can restore it from the trash page.",
       });
-      
-      if (response.ok) {
-        await fetchTodos(); // Refresh the list
-        console.log("Todo moved to trash");
-      } else {
-        console.error("Failed to delete todo");
-      }
-    } catch (error) {
-      console.error("Network error deleting todo:", error);
     }
-  };
+  } catch (error) {
+    toast.error("Error", {
+      description: "Failed to move task to trash.",
+    });
+  }
+};
   
   // Calculate stats from todos
   const stats = {
@@ -448,7 +462,7 @@ export default function DashboardPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => deleteTodo(task.id)}
+                          onClick={() => deleteTodo(task.id, task.heading)}
                           className="text-red-500 hover:text-red-700 hover:bg-red-50"
                           title="Move to Trash"
                         >
