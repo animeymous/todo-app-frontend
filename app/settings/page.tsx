@@ -105,14 +105,12 @@ export default function SettingsPage() {
         const result = await response.json();
         const user = result.data;
         
-        // Reset form with fetched data
         profileForm.reset({
           name: user.name || "",
           email: user.email || "",
           phoneNumber: user.phoneNumber || "",
         });
       } else if (response.status === 401) {
-        // Token expired or invalid
         localStorage.removeItem("authToken");
         router.push("/login");
       } else {
@@ -145,15 +143,12 @@ export default function SettingsPage() {
       });
       
       if (response.ok) {
-        const result = await response.json();
-        // Update localStorage with new name
         localStorage.setItem("userName", values.name);
         
         toast.success("Profile updated successfully! 🎉", {
           description: "Your changes have been saved.",
         });
         
-        // Refresh form with updated data
         profileForm.reset(values);
       } else {
         const error = await response.json();
@@ -242,24 +237,25 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center space-x-4">
+      <div className="container mx-auto px-4 py-4 md:py-8 max-w-4xl">
+        {/* Header - Mobile Optimized */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 md:mb-8">
+          <div className="flex items-center space-x-3 md:space-x-4">
             <Button 
               variant="outline" 
               onClick={() => router.push("/dashboard")}
-              className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm"
+              className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-2 md:px-4 md:py-2"
+              size="sm"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Dashboard
+              <ArrowLeft className="w-4 h-4 md:mr-2" />
+              <span className="hidden md:inline">Back to Dashboard</span>
             </Button>
             <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                 Settings
               </h1>
-              <p className="text-gray-600 dark:text-gray-400 mt-1">
-                Manage your account settings and preferences
+              <p className="text-xs md:text-sm text-gray-600 dark:text-gray-400 mt-0.5 md:mt-1">
+                Manage your account settings
               </p>
             </div>
           </div>
@@ -267,31 +263,32 @@ export default function SettingsPage() {
           <Button
             variant="ghost"
             onClick={handleLogout}
-            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+            className="text-red-600 hover:text-red-700 hover:bg-red-50 self-start sm:self-center"
+            size="sm"
           >
             Logout
           </Button>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4 md:space-y-6">
           {/* Profile Section */}
           <Card>
-            <CardHeader>
-              <div className="flex items-center space-x-4">
-                <Avatar className="w-16 h-16">
-                  <AvatarFallback className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xl">
+            <CardHeader className="p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <Avatar className="w-12 h-12 md:w-16 md:h-16">
+                  <AvatarFallback className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-lg md:text-xl">
                     {profileForm.watch("name")?.charAt(0)?.toUpperCase() || "U"}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <CardTitle>Profile Information</CardTitle>
-                  <CardDescription>
+                  <CardTitle className="text-lg md:text-xl">Profile Information</CardTitle>
+                  <CardDescription className="text-xs md:text-sm">
                     Update your personal information
                   </CardDescription>
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4 md:p-6 pt-0">
               <Form {...profileForm}>
                 <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-4">
                   <FormField
@@ -299,11 +296,11 @@ export default function SettingsPage() {
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Full Name</FormLabel>
+                        <FormLabel className="text-sm md:text-base">Full Name</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                            <Input className="pl-10" placeholder="John Doe" {...field} />
+                            <Input className="pl-10 h-10 md:h-11" placeholder="John Doe" {...field} />
                           </div>
                         </FormControl>
                         <FormMessage />
@@ -316,11 +313,11 @@ export default function SettingsPage() {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email Address</FormLabel>
+                        <FormLabel className="text-sm md:text-base">Email Address</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                            <Input className="pl-10" type="email" placeholder="john@example.com" {...field} />
+                            <Input className="pl-10 h-10 md:h-11" type="email" placeholder="john@example.com" {...field} />
                           </div>
                         </FormControl>
                         <FormMessage />
@@ -333,11 +330,11 @@ export default function SettingsPage() {
                     name="phoneNumber"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
+                        <FormLabel className="text-sm md:text-base">Phone Number</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                            <Input className="pl-10" placeholder="+1 234 567 8900" {...field} />
+                            <Input className="pl-10 h-10 md:h-11" placeholder="+1 234 567 8900" {...field} />
                           </div>
                         </FormControl>
                         <FormMessage />
@@ -348,7 +345,7 @@ export default function SettingsPage() {
                   <Button 
                     type="submit" 
                     disabled={isLoading}
-                    className="bg-gradient-to-r from-blue-600 to-indigo-600"
+                    className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-indigo-600"
                   >
                     {isLoading ? (
                       <>
@@ -369,20 +366,20 @@ export default function SettingsPage() {
 
           {/* Security Section - Change Password */}
           <Card>
-            <CardHeader>
-              <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center">
-                  <Shield className="w-6 h-6 text-white" />
+            <CardHeader className="p-4 md:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center">
+                  <Shield className="w-5 h-5 md:w-6 md:h-6 text-white" />
                 </div>
                 <div>
-                  <CardTitle>Security</CardTitle>
-                  <CardDescription>
+                  <CardTitle className="text-lg md:text-xl">Security</CardTitle>
+                  <CardDescription className="text-xs md:text-sm">
                     Change your password to keep your account secure
                   </CardDescription>
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4 md:p-6 pt-0">
               <Form {...passwordForm}>
                 <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-4">
                   <FormField
@@ -390,12 +387,12 @@ export default function SettingsPage() {
                     name="currentPassword"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Current Password</FormLabel>
+                        <FormLabel className="text-sm md:text-base">Current Password</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                             <Input 
-                              className="pl-10 pr-10" 
+                              className="pl-10 pr-10 h-10 md:h-11" 
                               type={showCurrentPassword ? "text" : "password"}
                               placeholder="••••••••" 
                               {...field} 
@@ -419,12 +416,12 @@ export default function SettingsPage() {
                     name="newPassword"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>New Password</FormLabel>
+                        <FormLabel className="text-sm md:text-base">New Password</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                             <Input 
-                              className="pl-10 pr-10" 
+                              className="pl-10 pr-10 h-10 md:h-11" 
                               type={showNewPassword ? "text" : "password"}
                               placeholder="••••••••" 
                               {...field} 
@@ -448,12 +445,12 @@ export default function SettingsPage() {
                     name="confirmPassword"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Confirm New Password</FormLabel>
+                        <FormLabel className="text-sm md:text-base">Confirm New Password</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                             <Input 
-                              className="pl-10 pr-10" 
+                              className="pl-10 pr-10 h-10 md:h-11" 
                               type={showConfirmPassword ? "text" : "password"}
                               placeholder="••••••••" 
                               {...field} 
@@ -476,7 +473,7 @@ export default function SettingsPage() {
                     type="submit" 
                     variant="outline"
                     disabled={isChangingPassword}
-                    className="border-purple-600 text-purple-600 hover:bg-purple-50"
+                    className="w-full sm:w-auto border-purple-600 text-purple-600 hover:bg-purple-50"
                   >
                     {isChangingPassword ? (
                       <>
